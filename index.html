@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Global Strategic News — Real-time intelligence dashboard tracking global politics, economics, technology, energy, defense, and strategic affairs." />
+  <meta name="theme-color" content="#080b10" />
+
+  <!-- Open Graph tags for social sharing -->
+  <meta property="og:title"       content="Global Strategic News" />
+  <meta property="og:description" content="Real-time global news intelligence dashboard." />
+  <meta property="og:type"        content="website" />
+
+  <title>Global Strategic News — Intelligence Dashboard</title>
+
+  <!-- Favicon: globe emoji as inline SVG -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ================================================================
+     STICKY HEADER
+     ================================================================ -->
+<header class="gsn-header" role="banner">
+  <div class="header-inner">
+
+    <!-- Logo / Brand -->
+    <a class="site-logo" href="/" aria-label="Global Strategic News — Home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 2c.55 0 1.3.5 2.02 1.82A10.8 10.8 0 0 1 15.5 10H8.5a10.8 10.8 0 0 1 1.48-4.18C10.7 4.5 11.45 4 12 4zm-4.38 1.2A13 13 0 0 0 6.54 10H4.1a8.03 8.03 0 0 1 3.52-4.8zM4.1 12h2.44a13 13 0 0 0 1.08 4.8A8.03 8.03 0 0 1 4.1 12zm4.4 5.8c-.7-.95-1.2-2.3-1.5-3.8H9.9A12.1 12.1 0 0 0 12 18c.3 0 .6-.03.9-.08A8 8 0 0 1 8.5 17.8zm3.5.2c-.55 0-1.3-.5-2.02-1.82A10.8 10.8 0 0 1 8.5 12h7a10.8 10.8 0 0 1-1.48 4.18C13.3 17.5 12.55 18 12 18zm4.38-1.2A13 13 0 0 0 17.46 12h2.44a8.03 8.03 0 0 1-3.52 4.8zM17.46 10a13 13 0 0 0-1.08-4.8A8.03 8.03 0 0 1 19.9 10h-2.44z"/>
+        </svg>
+      </span>
+      <span class="logo-wordmark">
+        Global Strategic News
+        <em>Intelligence Dashboard</em>
+      </span>
+    </a>
+
+    <!-- Search -->
+    <div class="search-group" role="search">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search headlines, topics, sources…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search news"
+      />
+      <span class="search-icon" aria-hidden="true">⌕</span>
+    </div>
+
+    <!-- Controls -->
+    <div class="header-controls">
+      <span class="live-indicator" aria-live="polite">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>LIVE FEED</span>
+      </span>
+      <button class="ctrl-btn" id="darkBtn" onclick="toggleDarkMode()" title="Toggle dark / light mode" aria-label="Toggle theme">
+        ☀️
+      </button>
+      <button class="ctrl-btn" id="refreshBtn" onclick="refreshFeeds()" title="Refresh all feeds" aria-label="Refresh feeds">
+        ↻
+      </button>
+    </div>
+
+  </div>
+</header>
+
+<!-- ================================================================
+     CATEGORY FILTER BAR
+     ================================================================ -->
+<nav class="filter-strip" aria-label="Filter by category">
+  <div class="filter-strip-inner">
+    <span class="strip-label">Topic:</span>
+    <div id="catNav" role="group" aria-label="Category filters" style="display:contents">
+      <!-- Built dynamically by script.js -->
+    </div>
+  </div>
+</nav>
+
+<!-- ================================================================
+     COUNTRY FILTER BAR
+     ================================================================ -->
+<nav class="filter-strip" aria-label="Filter by region" style="border-bottom:1px solid var(--border-dim)">
+  <div class="filter-strip-inner">
+    <span class="strip-label">Region:</span>
+    <div id="countryNav" role="group" aria-label="Country filters" style="display:contents">
+      <!-- Built dynamically by script.js -->
+    </div>
+  </div>
+</nav>
+
+<!-- ================================================================
+     MAIN CONTENT AREA
+     ================================================================ -->
+<div class="page-wrap">
+
+  <!-- ── LEFT / MAIN COLUMN ── -->
+  <main id="newsSection" aria-label="News articles">
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="status-msg loading" id="statusMsg">
+        <span class="spinner-inline"></span>Initialising intelligence feeds…
+      </span>
+      <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+        <span style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-3)" id="filteredCount">0</span>
+        <span style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-3)">articles</span>
+        <button class="refresh-pill" onclick="refreshFeeds()">↻ Refresh</button>
+      </div>
+    </div>
+
+    <!-- News grid — cards injected here by script.js -->
+    <div class="news-grid" id="newsGrid" aria-live="polite" aria-label="News articles">
+    </div>
+
+    <!-- Load more button -->
+    <div class="load-more-wrap">
+      <button class="load-more-btn" id="loadMoreBtn" style="display:none" aria-label="Load more articles">
+        Load More Articles ↓
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ── RIGHT / SIDEBAR ── -->
+  <aside class="sidebar" aria-label="Intelligence panels">
+
+    <!-- Live Intelligence Stats -->
+    <div class="sidebar-panel">
+      <div class="panel-hd">
+        <span class="panel-icon">📡</span>
+        <h3>Feed Status</h3>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-cell">
+          <span class="stat-num" id="statArticles">0</span>
+          <span class="stat-lbl">Articles</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-num" id="statSources">0</span>
+          <span class="stat-lbl">Sources</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-num" id="statCats">0</span>
+          <span class="stat-lbl">Topics</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-num" id="statAlerts">0</span>
+          <span class="stat-lbl">Alerts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strategic Alerts -->
+    <div class="sidebar-panel">
+      <div class="panel-hd">
+        <span class="panel-icon">🚨</span>
+        <h3>Strategic Alerts</h3>
+      </div>
+      <div class="alerts-body" id="alertsBody">
+        <div class="no-alerts">Scanning feeds for strategic events…</div>
+      </div>
+    </div>
+
+    <!-- Trending Topics -->
+    <div class="sidebar-panel">
+      <div class="panel-hd">
+        <span class="panel-icon">🔥</span>
+        <h3>Trending Global Topics</h3>
+      </div>
+      <div class="trend-list" id="trendingList">
+        <div style="padding:.8rem 1rem;color:var(--text-3);font-family:var(--font-mono);font-size:.72rem;">
+          Analysing headlines…
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Global Brief -->
+    <div class="sidebar-panel">
+      <div class="panel-hd">
+        <span class="panel-icon">📋</span>
+        <h3>Daily Global Brief</h3>
+      </div>
+      <div class="brief-body">
+        <div class="brief-ts" id="briefTs">—</div>
+        <div id="briefContent">
+          <div style="color:var(--text-3);font-size:.8rem;">Compiling intelligence brief…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date stamp -->
+    <div class="sidebar-panel" style="padding:.75rem 1rem;">
+      <div style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-3);letter-spacing:.06em;text-transform:uppercase;" id="todayDate"></div>
+    </div>
+
+  </aside>
+
+</div><!-- /page-wrap -->
+
+<!-- ================================================================
+     FOOTER
+     ================================================================ -->
+<footer class="site-footer" role="contentinfo">
+  <div class="footer-inner">
+    <div class="footer-logo">Global <span>Strategic</span> News</div>
+    <p class="footer-note">
+      Aggregating open RSS feeds from: BBC · Reuters · Al Jazeera · AP · Bloomberg · FT · The Guardian ·
+      TechCrunch · Dawn · The Hindu · Arab News · DW · France 24 · and 80+ more global sources.<br/>
+      All article content and copyright belong to respective publishers.
+      This site aggregates public RSS feeds only and links directly to original sources.
+    </p>
+    <p class="footer-note" style="margin-top:.5rem;">
+      To add more feeds, open <code style="color:var(--amber)">script.js</code> and add entries to the <code style="color:var(--amber)">RSS_FEEDS</code> array.
+    </p>
+  </div>
+</footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- JavaScript -->
+<script src="script.js"></script>
+
+</body>
+</html>
